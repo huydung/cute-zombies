@@ -1,3 +1,30 @@
 ---
-layout: default
+layout: base
 ---
+<header class="hero">
+  <img src="img/profile.png" alt="" width="220" height="220">
+  <div>
+    <h1>Cute Zombies</h1>
+    <p class="lead">Free games, made in Vietnam. Play in your browser, or install the ones you like.</p>
+  </div>
+</header>
+<main class="games">
+{% assign games = site.pages | where: 'layout', 'game' | sort: 'order' %}
+{% for game in games %}
+  {% assign play = game.url | append: 'play/index.html' %}{% assign built = site.static_files | where: 'path', play | first %}
+  {% assign art = game.url | append: 'cover.png' %}{% assign cover = site.static_files | where: 'path', art | first %}
+  <article id="game-{{ game.url | remove: '/' }}" style="--panel: {{ game.color }}; --ink: {{ game.ink }}">
+    {% if cover %}<img class="cover" src="{{ art | relative_url }}" alt="">{% else %}<img class="cover icon" src="{{ game.url | append: 'icons/icon-512.png' | relative_url }}" alt="">{% endif %}
+    <div>
+      <h2><a href="{{ game.url | relative_url }}">{{ game.title }}</a></h2>
+      <p>{{ game.summary }}</p>
+      <p class="actions">{% if built %}<a class="button" href="{{ game.url | append: 'play/' | relative_url }}" aria-label="Play {{ game.title }}">Play</a> <a class="button quiet" href="{{ game.url | relative_url }}" aria-label="Install {{ game.title }}">Install</a>{% else %}Coming soon{% endif %}</p>
+    </div>
+  </article>
+{% endfor %}
+</main>
+<section class="text about">
+  <h2>About us</h2>
+  <p>We are a team of Vietnamese who work for a big international game studio by day and make our own tiny games by night. Life's better and happier with good games!</p>
+  <p>All our games are 100% free, with no ads and not for profit.</p>
+</section>

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% if page.title %}{{ page.title }} | {% endif %}{{ site.title }}</title>
+<meta name="description" content="{{ page.summary | default: site.description }}">
+<meta property="og:title" content="{{ page.title | default: site.title }}">
+<meta property="og:description" content="{{ page.summary | default: site.description }}">
+<meta property="og:image" content="{{ page.image | default: '/zombie-escape/cover.png' | absolute_url }}">
+<meta name="theme-color" content="{{ page.color | default: '#3b1259' }}">
+<link rel="icon" href="{{ '/favicon.ico' | relative_url }}" sizes="any">
+<link rel="stylesheet" href="{{ '/style.css' | relative_url }}">
+{% if page.layout == 'game' %}{% assign play = page.url | append: 'play/index.html' %}{% assign built = site.static_files | where: 'path', play | first %}
+{% if built %}<link rel="manifest" href="manifest.webmanifest">{% endif %}
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+{% endif %}</head>
+<body>
+{{ content }}
+<footer>
+  <p>No ads. No purchases. Your progress stays on your device.</p>
+  <p><a href="{{ '/' | relative_url }}">All games</a> <a href="mailto:{{ site.email }}">Contact</a> <a href="{{ '/zombie-escape/privacy/' | relative_url }}">Zombie Escape privacy</a> <a href="https://github.com/huydung">GitHub</a></p>
+</footer>
+</body>
+</html>
