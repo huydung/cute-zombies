@@ -99,8 +99,11 @@ addEventListener('popstate', async () => {
     if (await ask(T.leave, [['', T.no], ['yes', T.yes]]) === 'yes') { game = null; leave() }
   } else { game = null; menu() }
 })
-function ask(question, answers) {
-  dialog.innerHTML = `<form method="dialog"><h2>${esc(question)}</h2><div>${answers.map(([v, l]) => `<button class="btn" value="${v}">${esc(l)}</button>`).join('')}</div></form>`
+// side: 1 turns the question to the far player, 'both' gives each player their own answer
+function ask(question, answers, side) {
+  const part = list => `<h2>${esc(question)}</h2><div>${list.map(([v, l]) => `<button class="btn" value="${v}">${esc(l)}</button>`).join('')}</div>`
+  dialog.innerHTML = `<form method="dialog">${side === 'both' ? `<section class="turned">${part([answers[1]])}</section><section>${part([answers[0]])}</section>` : part(answers)}</form>`
+  dialog.classList.toggle('turned', side === 1)
   dialog.returnValue = ''
   dialog.showModal()
   return new Promise(r => dialog.addEventListener('close', () => r(dialog.returnValue), { once: true }))
@@ -152,8 +155,10 @@ function info() {
 }
 
 // ---------- the board: 12 cells around a ring, upright on narrow screens
-function geometry(upright) {
-  const [w, h, q] = upright ? [170, 98, 122] : [108, 118, 130]
+// Face to face, everyone's lands lie in a row in front of them, taller when the screen has room
+function geometry(box, face) {
+  const ratio = box.width / box.height, upright = !face && ratio < 1, tall = face && ratio < 2.4
+  const [w, h, q] = upright ? [170, 98, 122] : tall ? [100, Math.max(118, Math.min(240, 350 / ratio - 28)), 92] : [108, 118, 130]
   const W = upright ? 2 * w : 2 * q + 5 * w, H = upright ? 2 * q + 5 * h : 2 * h
   const cells = Array.from({ length: 12 }, (_, c) => {
     const near = c < 6, i = near ? c : 10 - c
@@ -161,7 +166,7 @@ function geometry(upright) {
     if (c === 11) return upright ? { x: 0, y: H - q, w: W, h: q } : { x: 0, y: 0, w: q, h: H }
     return upright ? { x: near ? w : 0, y: q + (4 - i) * h, w, h } : { x: q + i * w, y: near ? h : 0, w, h }
   })
-  return { upright, W, H, cells }
+  return { upright, W, H, cells, edge: tall ? 8 : 22, turned: c => face && c > 4 && c < 11 }
 }
 const FRAME = '#8aa04a'
 function frame(g) {
@@ -182,15 +187,17 @@ function spots(r, c, n, hasQuan) {
     if (hasQuan) b = wide ? { ...b, x: r.x + 130, w: r.w - 156 } : { ...b, y: r.y + 122, h: r.h - 146 }
   }
   let cols = 1, d = 0
-  for (let k = 1; k <= n; k++) { const s = Math.min(b.w / k, b.h / Math.ceil(n / k), 42); if (s > d) { d = s; cols = k } }
+  for (let k = 1; k <= n; k++) { const s = Math.min(b.w / k, b.h / Math.ceil(n / k), 42); if (s > d || (game?.face && s === d)) { d = s; cols = k } }
   const rows = Math.ceil(n / cols)
   return Array.from({ length: n }, (_, i) => {
     const y = i / cols | 0, inRow = y === rows - 1 ? n - y * cols : cols
     return { x: b.x + b.w / 2 + (i % cols - (inRow - 1) / 2) * d, y: b.y + b.h / 2 + (y - (rows - 1) / 2) * d, k: d * .9 / 100, a: (i * 37 + c * 23) % 25 - 12 }
   })
 }
-const quanSpot = (r, n) => !n ? { x: r.x + r.w / 2, y: r.y + r.h / 2 + 7, k: .9 }
-  : r.w > r.h ? { x: r.x + 82, y: r.y + r.h / 2 + 8, k: .78 } : { x: r.x + r.w / 2, y: r.y + 76, k: .82 }
+const quanSpot = (r, n) => !n ? { x: r.x + r.w / 2, y: r.y + r.h / 2 + 7, k: Math.min(.9, r.w / 125) }
+  : r.w > r.h ? { x: r.x + 82, y: r.y + r.h / 2 + 8, k: .78 } : { x: r.x + r.w / 2, y: r.y + 76, k: Math.min(.82, r.w / 125) }
+// The far player's half of the board, seen from their side
+const turn180 = (r, p) => ({ ...p, x: 2 * r.x + r.w - p.x, y: 2 * r.y + r.h - p.y, a: (p.a || 0) + 180 })
 const css = p => `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) scale(${p.k.toFixed(3)}) rotate(${p.a || 0}deg)`
 const hand = (skin, a) => `<g transform="rotate(${a})"><path d="M-14-9H2V-13Q2-16 6-16H24A5 5 0 0 1 24-6H14A5 5 0 0 1 13 3A5 5 0 0 1 11 11H-2Q-6 13-14 11Z" fill="${art.SKIN[skin].base}" stroke="#141414" stroke-width="3" stroke-linejoin="round"/><path d="M4-6H14M4 3H13" stroke="#141414" stroke-width="2.5" stroke-linecap="round"/></g>`
 // The chosen cell: a two-tone card, a farmer on top, hands to both sides
@@ -209,17 +216,18 @@ function chosen(g, c) {
 const mode = level => level === null ? 'two players' : ['easy', 'normal', 'difficult'][level] // for the site's play counts
 async function start(level) {
   const names = [0, 1].map(p => p && level !== null ? T.computer : (level === null && opt.names[p]) || `${T.player} ${p + 1}`)
-  const me = game = { level, names, s: newGame(opt), cells: [], pool: [[], []], shown: { got: [0, 0], quan: [0, 0] }, busy: true, pick: null }
-  show('play', `
+  const face = level === null && matchMedia('(hover: none) and (pointer: coarse)').matches // a phone or tablet between two players
+  const me = game = { level, names, face, s: newGame(opt), cells: [], pool: [[], []], shown: { got: [0, 0], quan: [0, 0] }, busy: true, pick: null }
+  show(face ? 'play face' : 'play', `
     <section class="panel p1"></section><section class="panel p0"></section>
     ${logo()}
-    <div class="tools">${tool('home', 'home', T.home)}${tool('redo', 'redo', T.redo)}${tool('flag', 'flag', T.flag)}${tool('music', opt.music ? 'tune' : 'mute', T.music)}${tool('sound', opt.sound ? 'on' : 'off', T.sound)}</div>
+    <div class="tools">${tool('home', 'home', T.home)}${tool('redo', 'redo', T.redo)}${face ? '' : tool('flag', 'flag', T.flag)}${tool('music', opt.music ? 'tune' : 'mute', T.music)}${tool('sound', opt.sound ? 'on' : 'off', T.sound)}</div>
     <div class="table"><svg id="board" role="group" aria-label="Ô Ăn Quan"><g class="base"></g><g class="under"></g><g class="stones"></g><g class="over" pointer-events="none"></g><g class="hits"></g></svg><div class="shout" role="status"></div></div>`, {
     home: () => history.state ? history.back() : menu(),
     redo: async () => { if (await ask(T.restart, [['', T.no], ['yes', T.yes]]) === 'yes') start(level) },
     flag: async () => {
       const p = me.s.turn
-      if (await ask(T.resign(names[p]), [['', T.no], ['yes', T.yes]]) === 'yes' && game === me) result(me, 1 - p, false)
+      if (await ask(T.resign(names[p]), [['', T.no], ['yes', T.yes]], face && p) === 'yes' && game === me) result(me, 1 - p, false)
     },
     music: b => { opt.music = !opt.music; save(); playMusic(); b.innerHTML = icon(opt.music ? 'tune' : 'mute') },
     sound: b => { opt.sound = !opt.sound; save(); b.innerHTML = icon(opt.sound ? 'on' : 'off') },
@@ -231,7 +239,7 @@ async function start(level) {
     for (let i = 0; i < me.s.n[c]; i++) me.cells[c].push(stone(layer, SKINS[owner(c)]))
   }
   layout()
-  const first = await ask(T.first, [['0', names[0]], ['1', names[1]]])
+  const first = await ask(T.first, [['0', names[0]], ['1', names[1]]], face && 'both')
   if (game !== me) return
   if (first === '') { game = null; return leave() }
   me.s.turn = +first
@@ -254,18 +262,18 @@ function mood(s, m) {
 }
 function layout() {
   if (!game || !$('#board')) return
-  const box = $('.table').getBoundingClientRect(), g = game.g = geometry(box.height > box.width)
-  $('#board').setAttribute('viewBox', `-22 -26 ${g.W + 44} ${g.H + 56}`)
+  const box = $('.table').getBoundingClientRect(), g = game.g = geometry(box, game.face)
+  $('#board').setAttribute('viewBox', `${-g.edge} -26 ${g.W + 2 * g.edge} ${g.H + 56}`)
   $('.base').innerHTML = frame(g)
   for (let c = 0; c < 12; c++) arrange(c)
   refresh()
 }
 addEventListener('resize', layout)
 function arrange(c) {
-  const list = game.cells[c], r = game.g.cells[c]
-  spots(r, c, list.length, !!list.quan).forEach((p, i) => { list[i].el.style.transform = css(p) })
+  const list = game.cells[c], r = game.g.cells[c], place = p => css(game.g.turned(c) ? turn180(r, p) : p)
+  spots(r, c, list.length, !!list.quan).forEach((p, i) => { list[i].el.style.transform = place(p) })
   if (list.quan) {
-    list.quan.el.style.transform = css(quanSpot(r, list.length))
+    list.quan.el.style.transform = place(quanSpot(r, list.length))
     // Five citizens around him: now he can be captured
     mood(list.quan, list.length >= 5 || (game.s.small && list.length) ? 'worry' : 'normal')
   }
@@ -286,13 +294,14 @@ function refresh() {
     const el = $(`.p${p}`)
     el.classList.toggle('now', now)
     el.innerHTML = `${svg(HEAD, `<use href="#${SKINS[p]}-${now ? 'evil' : 'smile'}"/>`, 'who')}<b class="name">${esc(names[p])}</b><span class="status">${status}</span>
-      <span class="got">${svg(HEAD, '<use href="#red-smile"/>')}${shown.got[p]} ${svg('-60 -76 120 128', art.quan())}${shown.quan[p]}</span><strong class="score">${shown.got[p] + shown.quan[p] * s.value}</strong>`
+      <span class="got">${svg(HEAD, '<use href="#red-smile"/>')}${shown.got[p]} ${svg('-60 -76 120 128', art.quan())}${shown.quan[p]}</span><strong class="score">${shown.got[p] + shown.quan[p] * s.value}</strong>${game.face ? tool('flag', 'flag', T.flag) : ''}`
+    if (game.face) $('.tool', el).hidden = !now
   }
   const mine = !busy && human(s.turn)
   let hits = ''
   g.cells.forEach((r, c) => {
     const n = game.cells[c].length, can = mine && canPlay(s, c)
-    hits += `<text x="${r.x + (QUAN.includes(c) ? r.w / 2 : r.w - 7)}" y="${r.y + r.h - 7}" text-anchor="${QUAN.includes(c) ? 'middle' : 'end'}">${n || ''}</text>`
+    hits += `<text x="${r.x + (QUAN.includes(c) ? r.w / 2 : r.w - 7)}" y="${r.y + r.h - 7}" text-anchor="${QUAN.includes(c) ? 'middle' : 'end'}"${g.turned(c) ? ` transform="rotate(180 ${r.x + r.w / 2} ${r.y + r.h / 2})"` : ''}>${n || ''}</text>`
     if (can) hits += `<rect class="cell" data-c="${c}" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" tabindex="0" role="button" aria-pressed="${pick === c}" aria-label="${T.land(n)}"/>`
   })
   const sel = pick === null ? { under: '', over: '' } : chosen(g, pick)
@@ -305,9 +314,9 @@ function refresh() {
       : `<rect class="way" data-d="${dir('first')}" x="${r.x - out}" y="${r.y}" width="${r.w / 2 + out}" height="${r.h}" role="button" tabindex="0" aria-label="${T.left}"/><rect class="way" data-d="${dir('last')}" x="${r.x + r.w / 2}" y="${r.y}" width="${r.w / 2 + out}" height="${r.h}" role="button" tabindex="0" aria-label="${T.right}"/>`
   }
   $('.under').innerHTML = (mine ? g.cells.map((r, c) => canPlay(s, c) ? `<rect class="can" x="${r.x + 2}" y="${r.y + 2}" width="${r.w - 4}" height="${r.h - 4}"/>` : '').join('') : '') + sel.under
-  $('.over').innerHTML = sel.over
+  $('.over').innerHTML = pick !== null && g.turned(pick) ? `<g transform="rotate(180 ${g.cells[pick].x + g.cells[pick].w / 2} ${g.cells[pick].y + g.cells[pick].h / 2})">${sel.over}</g>` : sel.over
   $('.hits').innerHTML = hits
-  $('[data-go=flag]').hidden = !human(s.turn)
+  if (!game.face) $('[data-go=flag]').hidden = !human(s.turn)
 }
 function tap(el) {
   if (!game || game.busy || !el) return
@@ -337,17 +346,17 @@ async function turn(me) {
   await wait(1000)
   if (game === me) go(me, ...choose(me.s, me.level))
 }
-const flash = async (me, text, ms) => {
+const flash = async (me, text, ms, to = [me.s.turn]) => { // face to face: to = who should read it
   const el = $('.shout')
   sfx.cheer()
-  el.innerHTML = `<span>${text}</span>`
+  el.innerHTML = me.face ? [1, 0].map(p => `<div class="${p ? 'turned' : ''}">${to.includes(p) ? `<span>${text}</span>` : ''}</div>`).join('') : `<span>${text}</span>`
   await wait(ms)
   if (game === me) el.innerHTML = ''
 }
 // The citizens fly to the panel of player p
 function fly(stones, p) {
   const box = $(`.p${p} .got`).getBoundingClientRect(), m = $('#board').getScreenCTM().inverse()
-  const to = new DOMPoint(box.x + 20, box.y + box.height / 2).matrixTransform(m)
+  const to = new DOMPoint(box.x + (game.face && p ? box.width - 20 : 20), box.y + box.height / 2).matrixTransform(m)
   stones.forEach((s, i) => {
     mood(s, s.skin === 'quan' ? 'panic' : 'cry')
     s.el.parentNode.append(s.el)
@@ -372,7 +381,7 @@ async function go(me, cell, dir) {
       hand = cells[x.c].splice(0)
       for (const h of hand) { mood(h, 'roar'); h.el.classList.remove('angry'); h.el.parentNode.append(h.el); h.el.classList.add('up') }
       const r = me.g.cells[x.c]
-      hand.forEach((h, k) => { h.el.style.transform = css({ x: r.x + r.w / 2 + (k - (hand.length - 1) / 2) * Math.min(26, 90 / hand.length), y: r.y + r.h / 2 + (k % 2 ? 7 : -7), k: .42 }) })
+      hand.forEach((h, k) => { h.el.style.transform = css({ x: r.x + r.w / 2 + (k - (hand.length - 1) / 2) * Math.min(26, 90 / hand.length), y: r.y + r.h / 2 + (k % 2 ? 7 : -7), k: .42, a: me.face && p ? 180 : 0 }) })
       refresh()
       await wait(380)
     } else if (x.t === 'drop') {
@@ -406,12 +415,12 @@ async function go(me, cell, dir) {
   if (s.over) {
     refresh()
     cells.forEach((list, c) => { if (list.length) fly(list, owner(c)) })
-    await flash(me, T.end, 2200)
+    await flash(me, T.end, 2200, [0, 1])
     if (game === me) { shown.got = [...s.got]; result(me, score(s, 0) === score(s, 1) ? null : +(score(s, 1) > score(s, 0)), true) }
     return
   }
-  if (s.quan[p] > before.quan) await flash(me, T.mandarin, 1900)
-  else if (eaten > 10) await flash(me, T.great, 1700)
+  if (s.quan[p] > before.quan) await flash(me, T.mandarin, 1900, [p])
+  else if (eaten > 10) await flash(me, T.great, 1700, [p])
   if (game !== me) return
   if (last.t === 'refill') {
     const own = last.p * 6, box = $(`.p${last.p} .got`).getBoundingClientRect(), from = new DOMPoint(box.x + 20, box.y).matrixTransform($('#board').getScreenCTM().inverse())
@@ -448,8 +457,10 @@ function result(me, winner, counted) {
   const pic = winner === null ? art.at(-62, 6, 1, art.shadow() + art.dan('red', 'smirk')) + art.at(62, 6, 1, art.shadow() + art.dan('gold', 'smirk'))
     : lost ? art.at(0, 0, 1, art.shadow() + art.quan('sad')) + art.at(-112, 22, .7, art.shadow() + art.dan('gold', 'happy')) + art.at(112, 22, .7, art.shadow() + art.dan('gold', 'happy'))
     : crowd('gold', 'happy') + art.winner()
-  show('result', `<main><h1>${esc(title)}</h1>${counted ? `<p class="scores">${names.map((n, p) => `<span>${esc(n)} <b>${score(s, p)}</b></span>`).join('')}</p>` : ''}
-    ${svg('-185 -92 370 165', pic, 'pic')}<nav>${button('again', T.again)}${button('back', T.back, 'plain')}</nav></main>`, { again: () => start(level), back: leave })
+  const head = text => `<h1>${esc(text)}</h1>${counted ? `<p class="scores">${names.map((n, p) => `<span>${esc(n)} <b>${score(s, p)}</b></span>`).join('')}</p>` : ''}`
+  const own = p => winner === null ? T.draw : winner === p ? T.win : T.lose // face to face, everyone reads their own result
+  show('result', `<main>${me.face ? `<header class="turned">${head(own(1))}</header>` : head(title)}
+    ${svg('-185 -92 370 165', pic, 'pic')}${me.face ? `<header>${head(own(0))}</header>` : ''}<nav>${button('again', T.again)}${button('back', T.back, 'plain')}</nav></main>`, { again: () => start(level), back: leave })
 }
 
 // ---------- help pages, drawn with the same board
