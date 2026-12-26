@@ -3,7 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% if page.title %}{{ page.title }} | {% endif %}{{ site.title }}</title>
+{% if page.home %}<title data-vi="{{ site.title }} | {{ site.tagline_vi }}">{{ site.title }} | {{ site.tagline }}</title>{% else %}<title{% if page.title_vi %} data-vi="{{ page.title_vi }} | {{ site.title }}"{% endif %}>{{ page.title }} | {{ site.title }}</title>{% endif %}
+<script>
+  // Every page holds both languages: class "en" and class "vi". style.css shows the one that <html lang> names.
+  const page = document.documentElement, key = "gamimato/lang", title = document.title;
+  function speak(lang) { page.lang = lang; document.title = lang === "vi" && document.querySelector("title").dataset.vi || title; }
+  let lang = navigator.language.startsWith("vi") ? "vi" : "en";
+  try { lang = localStorage.getItem(key) || lang; } catch { /* storage is blocked */ }
+  speak(location.hash === "#vi" ? "vi" : lang); // #vi: links to the Vietnamese half of the older policies
+</script>
 <meta name="description" content="{{ page.summary | default: site.description }}">
 <meta property="og:title" content="{{ page.title | default: site.title }}">
 <meta property="og:description" content="{{ page.summary | default: site.description }}">
@@ -14,16 +22,17 @@
 <link rel="icon" href="{{ '/img/icon.svg' | relative_url }}" type="image/svg+xml">
 <script src="{{ '/stats.js' | relative_url }}" defer></script>
 <link rel="stylesheet" href="{{ '/style.css' | relative_url }}">
-{% if page.layout == 'game' %}{% assign play = page.url | append: 'play/index.html' %}{% assign built = site.static_files | where: 'path', play | first %}
+{% if page.layout == 'item' %}{% assign play = page.url | append: 'play/index.html' %}{% assign built = site.static_files | where: 'path', play | first %}
 {% if built %}<link rel="manifest" href="manifest.webmanifest">{% endif %}
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 {% else %}<link rel="apple-touch-icon" href="{{ '/apple-touch-icon.png' | relative_url }}">
 {% endif %}</head>
 <body>
-{% unless page.home %}<header class="bar"><a class="brand" href="{{ '/' | relative_url }}"><img src="{{ '/img/logo.svg' | relative_url }}" alt="" width="48" height="40">Gamimato</a></header>{% endunless %}
+<header class="bar{% if page.home %} home{% endif %}">{% unless page.home %}<a class="brand" href="{{ '/' | relative_url }}"><img src="{{ '/img/logo.svg' | relative_url }}" alt="" width="48" height="40">Gamimato</a>{% endunless %}<button id="lang"><span class="en" lang="vi">Tiếng Việt</span><span class="vi" lang="en">English</span></button></header>
+<script>document.getElementById("lang").onclick = () => { speak(page.lang === "vi" ? "en" : "vi"); try { localStorage.setItem(key, page.lang); } catch { /* not kept */ } };</script>
 {{ content }}
 <footer>
-  <p><a href="{{ '/' | relative_url }}">All games</a>{% if site.email %} <a href="mailto:{{ site.email }}">Contact</a>{% endif %} <a href="{{ '/privacy/' | relative_url }}">Privacy</a></p>
+  <p><a href="{{ '/' | relative_url }}">{% include t.html en="Home" vi="Trang chủ" %}</a>{% if site.email %} <a href="mailto:{{ site.email }}">{% include t.html en="Contact" vi="Liên hệ" %}</a>{% endif %} <a href="{{ '/privacy/' | relative_url }}">{% include t.html en="Privacy" vi="Quyền riêng tư" %}</a></p>
   <a class="brand" href="{{ '/' | relative_url }}"><img src="{{ '/img/logo.svg' | relative_url }}" alt="" width="36" height="30">Gamimato</a>
 </footer>
 </body>
