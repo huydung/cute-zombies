@@ -10,7 +10,7 @@ export const TEXT = {
     music: 'Music', sound: 'Sound effects', citizens: 'Citizens per land', value: 'Value of the mandarin', small: 'Capture small mandarins', on: 'On', off: 'Off', language: 'Language',
     home: 'Leave', flag: 'Resign', redo: 'Restart', prev: 'Previous', next: 'Next', done: 'Got it!',
     land: n => `Land with ${n} citizens`, left: 'Left', right: 'Right', up: 'Up', down: 'Down',
-    credits: ['First version (2013): 84way.com', 'First design: biqit.com', 'Version 3.1'],
+    credits: ['A <a href="../../" target="_blank" rel="noopener">Gamimato</a> game', 'First version (2013): 84way.com', 'First design: biqit.com', 'Version 3.2'],
     pages: [
       ['A game from the village yard', 'Ô Ăn Quan is a traditional Vietnamese game. It is fun and relaxing, and it trains counting, calculating and strategic thinking.'],
       ['Older than the calculator', 'Mạc Hiển Tích, an 11th century scholar, is said to have written a book about the mathematics in this game and discovered negative numbers through it.'],
@@ -34,7 +34,7 @@ export const TEXT = {
     music: 'Nhạc nền', sound: 'Âm thanh', citizens: 'Số dân trên 1 ô', value: 'Giá trị của Quan', small: 'Được ăn quan non', on: 'Bật', off: 'Tắt', language: 'Ngôn ngữ',
     home: 'Thoát', flag: 'Đầu hàng', redo: 'Chơi lại', prev: 'Về trước', next: 'Tiếp theo', done: 'Đã hiểu!',
     land: n => `Ô có ${n} dân`, left: 'Trái', right: 'Phải', up: 'Lên', down: 'Xuống',
-    credits: ['Bản đầu tiên (2013): 84way.com', 'Thiết kế đầu tiên: biqit.com', 'Phiên bản 3.1'],
+    credits: ['Một trò chơi của <a href="../../" target="_blank" rel="noopener">Gamimato</a>', 'Bản đầu tiên (2013): 84way.com', 'Thiết kế đầu tiên: biqit.com', 'Phiên bản 3.2'],
     pages: [
       ['Trò chơi sân đình', 'Ô Ăn Quan là một trò chơi truyền thống của trẻ em Việt Nam, vừa mang tính giải trí vừa giúp rèn luyện khả năng đếm, tính toán, tư duy chiến thuật.'],
       ['Xưa hơn cả máy tính', 'Ô Ăn Quan đã đi vào thơ ca, âm nhạc, hội họa, thành ngữ... Tương truyền Mạc Hiển Tích (trạng nguyên 1086) đã viết một cuốn sách về các phép tính trong trò chơi, qua đó khám phá ra “số ẩn” (số âm).'],

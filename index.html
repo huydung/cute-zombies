@@ -1,10 +1,11 @@
 ---
 layout: base
+home: true
 ---
 <header class="hero">
-  <img src="img/profile.png" alt="" width="220" height="220">
+  <img src="img/logo-white.svg" alt="" width="180" height="150">
   <div>
-    <h1>Cute Zombies</h1>
+    <h1>Gamimato</h1>
     <p class="lead">Free games, made in Vietnam. Play in your browser, or install the ones you like.</p>
   </div>
 </header>
@@ -13,8 +14,8 @@ layout: base
 {% for game in games %}
   {% assign play = game.url | append: 'play/index.html' %}{% assign built = site.static_files | where: 'path', play | first %}
   {% assign art = game.url | append: 'cover.png' %}{% assign cover = site.static_files | where: 'path', art | first %}
-  <article id="game-{{ game.url | remove: '/' }}" style="--panel: {{ game.color }}; --ink: {{ game.ink }}">
-    {% if cover %}<img class="cover" src="{{ art | relative_url }}" alt="">{% else %}<img class="cover icon" src="{{ game.url | append: 'icons/icon-512.png' | relative_url }}" alt="">{% endif %}
+  <article id="game-{{ game.url | remove: '/' }}">
+    {% if cover %}<img class="cover" src="{{ art | relative_url }}" alt="">{% else %}<img class="cover" src="{{ game.url | append: 'icons/icon-512.png' | relative_url }}" alt="">{% endif %}
     <div>
       <h2><a href="{{ game.url | relative_url }}">{{ game.title }}</a></h2>
       <p>{{ game.summary }}</p>
@@ -23,8 +24,8 @@ layout: base
   </article>
 {% endfor %}
 </main>
-<section class="text about">
-  <h2>About us</h2>
-  <p>We are a team of Vietnamese who work for a big international game studio by day and make our own tiny games by night. Life's better and happier with good games!</p>
-  <p>All our games are 100% free, with no ads and not for profit.</p>
+<section class="text">
+  <h2>About Gamimato</h2>
+  <p>Life's better and happier with good games. Gamimato makes small ones: easy to start, fun to think about, and sometimes a little educational.</p>
+  <p class="note">Every game is free, with no ads and nothing to buy. Your progress stays on your device.</p>
 </section>
