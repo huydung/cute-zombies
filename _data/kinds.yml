@@ -1,0 +1,4 @@
+# What an item can be. Each item page names one of these as its `kind`. Add a line here for a new kind.
+game: { en: Game, vi: Trò chơi, open: Play, open_vi: Chơi }
+simulator: { en: Simulator, vi: Mô phỏng, open: Play, open_vi: Chơi }
+app: { en: App, vi: Ứng dụng, open: Open, open_vi: Mở }

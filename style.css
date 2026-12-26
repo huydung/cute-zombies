@@ -18,24 +18,35 @@ p { margin: .75rem 0 }
 a { color: var(--bright) }
 img { max-width: 100%; height: auto }
 :focus-visible { outline: 3px solid currentColor; outline-offset: 3px }
-[hidden] { display: none !important }
+[hidden], html[lang=en] .vi, html[lang=vi] .en { display: none !important }
+.sr { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; white-space: nowrap }
 
 .brand { display: inline-flex; align-items: center; gap: .6rem; font: 700 1.5rem/1 Merriweather, Georgia, serif; text-decoration: none }
-.bar { padding: .9rem 1.25rem }
+.bar { display: flex; justify-content: space-between; align-items: center; padding: .9rem 1.25rem }
+.bar.home { justify-content: flex-end; background: var(--deep) }
+#lang { padding: .6rem .25rem; border: 0; background: none; color: var(--bright); font: inherit; text-decoration: underline; cursor: pointer }
+.home #lang { color: #fff }
 .lead { font: italic 400 1.25rem/1.6 Merriweather, Georgia, serif; max-width: 34ch }
+html[lang=vi] .lead { font: 400 1.1875rem/1.6 "Be Vietnam Pro", system-ui, sans-serif } /* the italic has no Vietnamese letters */
+.kind { margin: 0 0 .4rem; font-weight: 700; color: var(--bright) }
+.landing .kind { color: var(--cream) }
 
 .hero, .landing .top { background: var(--deep); color: #fff }
 .hero h1, .landing .top h1 { color: #fff }
 .hero .lead, .landing .top .lead, .landing .hint { color: var(--cream) }
-.hero { display: flex; align-items: center; justify-content: center; gap: 2.5rem; padding: 4rem 1.25rem }
+.hero { display: flex; align-items: center; justify-content: center; gap: 2.5rem; padding: 2rem 1.25rem 4rem }
 .hero img { width: clamp(7rem, 22vw, 12rem) }
 
-.games { display: grid; gap: 3.5rem; max-width: 68rem; margin: auto; padding: 3.5rem 1.25rem 1rem }
-.games article { display: grid; grid-template-columns: 1.2fr 1fr; gap: 2.5rem; align-items: center }
-.games article:nth-child(even) { grid-template-columns: 1fr 1.2fr }
-.games article:nth-child(even) .cover { order: 1 }
-.games .cover { display: block; width: 100%; aspect-ratio: 1.9; object-fit: cover }
-.games h2 a { text-decoration: none }
+.values { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem; max-width: 68rem; margin: auto; padding: 3rem 1.25rem 0 }
+.values h2 { font-size: 1.625rem }
+.values p { margin: .5rem 0 0 }
+
+.items { display: grid; gap: 3.5rem; max-width: 68rem; margin: auto; padding: 3.5rem 1.25rem 1rem }
+.items article { display: grid; grid-template-columns: 1.2fr 1fr; gap: 2.5rem; align-items: center }
+.items article:nth-child(even) { grid-template-columns: 1fr 1.2fr }
+.items article:nth-child(even) .cover { order: 1 }
+.items .cover { display: block; width: 100%; aspect-ratio: 1.9; object-fit: cover }
+.items h2 a { text-decoration: none }
 
 .button { display: inline-block; min-width: 7.5rem; padding: .7rem 1.5rem; border: 2px solid var(--deep); border-radius: .5rem; background: var(--deep); color: #fff; font: 700 1.0625rem/1.4 "Be Vietnam Pro", system-ui, sans-serif; text-align: center; text-decoration: none; cursor: pointer }
 .button.quiet { background: transparent; color: var(--bright) }
@@ -59,8 +70,9 @@ footer p a { display: inline-block; padding: .5rem 1rem .5rem 0 }
 footer .brand { font-size: 1.125rem }
 
 @media (max-width: 44rem) {
-  .hero { flex-direction: column; text-align: center; gap: 1rem; padding: 2.5rem 1.25rem }
+  .hero { flex-direction: column; text-align: center; gap: 1rem; padding: 1rem 1.25rem 2.5rem }
   .hero .lead { margin-inline: auto }
-  .games article, .games article:nth-child(even) { grid-template-columns: 1fr; gap: 1.25rem }
-  .games article:nth-child(even) .cover { order: 0 }
+  .values { grid-template-columns: 1fr; gap: 1.5rem; padding-top: 2.5rem }
+  .items article, .items article:nth-child(even) { grid-template-columns: 1fr; gap: 1.25rem }
+  .items article:nth-child(even) .cover { order: 0 }
 }
