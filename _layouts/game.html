@@ -2,7 +2,7 @@
 layout: base
 ---
 {% assign play = page.url | append: 'play/index.html' %}{% assign built = site.static_files | where: 'path', play | first %}
-<main class="landing" style="--panel: {{ page.color }}; --ink: {{ page.ink }}">
+<main class="landing">
   <div class="top">
     <img class="icon" src="icons/icon-192.png" alt="" width="112" height="112">
     <h1>{{ page.title }}</h1>
@@ -16,6 +16,7 @@ layout: base
   </div>
   <div class="text">
   {{ content }}
+  <p class="credit">A <a href="{{ '/' | relative_url }}">Gamimato</a> game. Free, with no ads and nothing to buy.</p>
   </div>
 </main>
 {% if built %}

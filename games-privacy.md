@@ -1,7 +1,7 @@
 ---
 layout: page
 title: Privacy
-summary: What the Cute Zombies website and its web games count, and what stays on your device.
+summary: What the Gamimato website and its web games count, and what stays on your device.
 permalink: /games-privacy/
 ---
 
@@ -43,7 +43,7 @@ We do not knowingly collect personal data from anyone, including children.
 
 ## Changes and contact
 
-If this policy changes, we will update this page and its date. Questions: [{{ site.email }}](mailto:{{ site.email }})
+If this policy changes, we will update this page and its date.{% if site.email %} Questions: [{{ site.email }}](mailto:{{ site.email }}){% endif %}
 
 <div lang="vi" id="vi" markdown="1">
 
@@ -85,6 +85,6 @@ Chúng tôi không cố ý thu thập dữ liệu cá nhân của bất kỳ ai,
 
 ## Thay đổi và liên hệ
 
-Nếu chính sách thay đổi, chúng tôi sẽ cập nhật trang này và ngày hiệu lực. Câu hỏi: [{{ site.email }}](mailto:{{ site.email }})
+Nếu chính sách thay đổi, chúng tôi sẽ cập nhật trang này và ngày hiệu lực.{% if site.email %} Câu hỏi: [{{ site.email }}](mailto:{{ site.email }}){% endif %}
 
 </div>

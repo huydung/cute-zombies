@@ -1,7 +1,8 @@
-title: Cute Zombies
+title: Gamimato
 description: Free games to play in your browser or install as apps. No ads, no purchases.
 # The only place for the contact address. Every page, the privacy pages too, takes it from here.
-email: contact@huydung.com
-# No url or baseurl here: GitHub Pages fills them in, also after a move to its own domain.
+# While it is empty, the pages leave the contact line out.
+email:
+# No url or baseurl here: GitHub Pages fills them in, also on another domain.
 permalink: pretty
 exclude: [README.md, tools]
