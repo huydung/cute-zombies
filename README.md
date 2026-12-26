@@ -37,3 +37,9 @@ The script replaces `play/`, adds the manifest link and app icon to the page, an
 ## Add a game
 
 Copy a game folder without `play/`, then change `index.html`, the manifest and the icons. The home page picks it up by its `layout: game`.
+
+## Move to its own domain
+
+Set the domain in this repo's Settings, Pages. No file here needs to change. Installed apps and saved progress belong to the web address, so they do not move with it: move first, then invite people to install.
+
+GitHub does not promise to forward the old `huydung.com/cute-zombies/` addresses after the move. The app stores link to the two privacy pages there, so add forwarding pages for them in the `huydung.github.io` repo at the same time.
