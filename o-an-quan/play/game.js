@@ -206,6 +206,7 @@ function chosen(g, c) {
 }
 
 // ---------- playing
+const mode = level => level === null ? 'two players' : ['easy', 'normal', 'difficult'][level] // for the site's play counts
 async function start(level) {
   const names = [0, 1].map(p => p && level !== null ? T.computer : (level === null && opt.names[p]) || `${T.player} ${p + 1}`)
   const me = game = { level, names, s: newGame(opt), cells: [], pool: [[], []], shown: { got: [0, 0], quan: [0, 0] }, busy: true, pick: null }
@@ -234,6 +235,7 @@ async function start(level) {
   if (game !== me) return
   if (first === '') { game = null; return leave() }
   me.s.turn = +first
+  window.track?.('game_start', { mode: mode(level) })
   turn(me)
 }
 function stone(layer, skin) {
@@ -440,6 +442,7 @@ setInterval(() => {
 function result(me, winner, counted) {
   const { s, names, level } = me, alone = level !== null, lost = alone && winner === 1
   game = null
+  window.track?.('game_finish', { mode: mode(level), ...(alone && { result: winner === null ? 'draw' : lost ? 'lose' : 'win' }) })
   const title = winner === null ? T.draw : !alone ? T.wins(names[winner]) : lost ? T.lose : T.win
   const crowd = (skin, m) => [[-150, 30, .42], [-112, -48, .32], [152, 24, .42], [118, -56, .32], [-84, 52, .3], [86, 54, .32]].map(([x, y, k], i) => art.at(x, y, k, art.dan(i % 2 ? skin : 'red', m), (i * 47) % 40 - 20)).join('')
   const pic = winner === null ? art.at(-62, 6, 1, art.shadow() + art.dan('red', 'smirk')) + art.at(62, 6, 1, art.shadow() + art.dan('gold', 'smirk'))
