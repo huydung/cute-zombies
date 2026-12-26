@@ -1,0 +1,29 @@
+{
+  "id": "zombie-escape",
+  "name": "Zombie Escape: Puzzle Path",
+  "short_name": "Zombie Escape",
+  "description": "Lead your team past the zombies to the escape portals. 20 levels.",
+  "scope": "./",
+  "start_url": "./play/",
+  "display": "standalone",
+  "background_color": "#00AEEF",
+  "theme_color": "#00AEEF",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

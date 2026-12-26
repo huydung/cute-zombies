@@ -97,7 +97,7 @@ def test():
         (build / "a/b.js").write_text("1")
         publish("g", build, root)
         out, first = (root / "g/play/index.html").read_text(), (root / "g/play/sw.js").read_text()
-        assert out.count("manifest") == 2 and '<base href="./">' in out  # rel= and href=
+        assert "manifest.json" not in out and '<base href="./">' in out
         assert '["./", "a/b.js"]' in first and not (root / "g/play/manifest.json").exists()
         (build / "a/b.js").write_text("2")
         publish("g", build, root)

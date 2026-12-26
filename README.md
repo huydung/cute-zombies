@@ -18,7 +18,7 @@ Games: `zombie-escape`, `random-chess`, `o-an-quan`. A game's Play button appear
 ## Publish a build
 
 1. Make a static web build with an `index.html` and relative paths.
-2. In your own clone of this repo, on a new branch: `python tools/publish.py <game> <build folder>`
+2. In your own clone of this repo, on a new branch: `python tools/publish.py <game> <build folder>` (on DAVEHD, `python` is `C:\Dev\Python314\python.exe`)
 3. Commit only the `<game>/` folder and open a pull request.
 
 The script replaces `play/`, adds the manifest link and app icon to the page, and writes the service worker.
