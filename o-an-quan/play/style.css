@@ -128,3 +128,26 @@ dialog .btn { min-width: 7rem; }
 @media (max-height: 460px) and (min-aspect-ratio: 1/1) { .menu main { font-size: .88rem; } .menu .btn { padding: .2em .6em; min-height: 36px; } }
 @media (max-height: 460px) and (min-aspect-ratio: 1/1) and (max-width: 720px) { .play .logo { visibility: hidden; } .play { grid-template-columns: 1fr 0 1fr; } }
 .menu a { color: var(--red); text-transform: none; font-weight: 700; display: inline-block; padding: .4em 0; }
+
+/* two players at opposite ends of a phone or tablet: the far half is turned around */
+.turned, .face .p1 { rotate: 180deg; }
+.play.face { grid-template: ". p1 tools" auto "table table table" minmax(0, 1fr) ". p0 ." auto / 1fr auto 1fr; }
+.face .logo { display: none; }
+.face .p1 { justify-self: center; }
+.face .panel { grid-template: "who name score flag" "who status score flag" "who got score flag" / auto 1fr auto auto; min-width: 19rem; }
+.face .panel .tool { grid-area: flag; }
+.face .shout { grid-template-rows: 1fr 1fr; }
+.result header { display: grid; gap: .3rem; }
+.result header h1 { font-size: clamp(1.6rem, 7vmin, 3rem); }
+dialog section + section { margin-top: 1.4rem; padding-top: 1.4rem; border-top: 2.5px dashed #14141440; }
+@media (max-aspect-ratio: 1/1) {
+  .play.face { grid-template: "p1" minmax(min-content, 1fr) "table" minmax(0, 76vw) "p0" minmax(min-content, 1fr) "tools" auto / 1fr; }
+  .face .p1 { align-self: end; justify-self: stretch; } .face .p0 { align-self: start; justify-self: stretch; }
+  .face .tools { justify-content: center; gap: 1.2rem; }
+  .face #board text { font-size: 19px; }
+}
+@media (max-height: 460px) and (min-aspect-ratio: 1/1) {
+  .face .panel { grid-template: "who name got score flag" "who status got score flag" / auto auto auto auto auto; min-width: 0; }
+  .face .tools { padding: .25rem; gap: .2rem; }
+  .result header h1 { font-size: 1.4rem; } .result header { gap: 0; } .result main:has(header) { gap: .2rem; padding: .4rem; }
+}
