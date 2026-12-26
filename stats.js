@@ -1,4 +1,4 @@
-// Anonymous visit counts with Umami. No cookies, no names, no player ids. What we tell players: /games-privacy/
+// Anonymous visit counts with Umami. No cookies, no names, no player ids. What we tell players: /privacy/
 // Games call: window.track?.("game_start", { mode: "one player" }). Event names are in README.md.
 (() => {
   // ?track=off on any page stops the counting in this browser, ?track=on starts it again.
