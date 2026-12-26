@@ -1,4 +1,4 @@
-# GAMIMATO button for games
+# Gamimato button for games
 
 The same button in every game, on the menu screen, linking to https://gamimato.com/
 
@@ -12,7 +12,7 @@ The same button in every game, on the menu screen, linking to https://gamimato.c
 | Hover | Normal picture, scaled to 1.03 (optional) |
 | Pressed | gamimato-button-pressed.svg or gamimato-button-pressed@3x.png |
 | Keyboard focus | 3 px outline #FFFFFF, with a 2 px outline #1D1D1D outside it |
-| Accessible name | "GAMIMATO, more games and apps" |
+| Accessible name | "Gamimato, more games and apps" |
 | Where it shows | Menu screen only, not during play |
 
 Web: position fixed, `right: calc(16px + env(safe-area-inset-right))`, `bottom: calc(16px + env(safe-area-inset-bottom))`. Use a real link (`<a href>`).
