@@ -1,10 +1,2 @@
-title: Gamimato
-tagline: Games, simulators and apps to learn from
-tagline_vi: Trò chơi, mô phỏng và ứng dụng để vừa chơi vừa học
-description: Free games, simulators and apps to learn from, in your browser or installed. No ads, no payment, educational.
-# The only place for the contact address. Every page, the privacy pages too, takes it from here.
-# While it is empty, the pages leave the contact line out.
-email: gamimatovn@gmail.com
-# No url or baseurl here: GitHub Pages fills them in, also on another domain.
 permalink: pretty
-exclude: [README.md, tools]
+exclude: [README.md]

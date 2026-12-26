@@ -1,34 +1,4 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <!-- Relative, so that the build works in any folder of any site. -->
-  <base href="./">
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="description" content="A chess board with mixed starting positions, for two players.">
-  <meta name="theme-color" content="#1C1110">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Random Chess">
-  <link rel="icon" type="image/png" href="favicon.png">
-  <title>Random Chess</title>
-  <style>
-    body { margin: 0; background: #1C1110; }
-    #loading { position: fixed; inset: 0; margin: auto; width: 96px; height: 96px; border-radius: 20px; }
-  </style>
-<!-- site -->
-<link rel="manifest" href="../manifest.webmanifest">
-<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
-<script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js"));</script>
-<script src="../../stats.js" defer></script>
-<!-- /site -->
-</head>
-<body>
-  <img id="loading" src="icons/Icon-192.png" alt="Random Chess is loading">
-  <script>
-    addEventListener('flutter-first-frame', () => document.getElementById('loading').remove(), { once: true });
-  </script>
-  <script src="flutter_bootstrap.js" async></script>
-</body>
-</html>
+---
+layout: forward
+to: /random-chess/play/
+---
