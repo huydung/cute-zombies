@@ -23,22 +23,61 @@ ${blush.map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="8" ry="6" fill="${s.bl
 <path d="${BODY}" fill="none" stroke="${INK}" stroke-width="3.5"/>`
 }
 
-// Farmers: the cone hat, the half-closed eyes. Red ones scowl, gold ones are up to something.
-const DAN_MOUTH = {
-  grin: ink('M-26 9C-10 16 6 18 23 15C21 28 12 35 0 35C-14 34-24 24-26 9Z') + `<path d="M-20 14C-8 18 6 20 18 18L17 22C5 24-8 22-18 18Z" fill="#fff"/>`,
-  smirk: line('M-14 20C-4 28 10 26 18 15', 4.5),
-  oh: `<ellipse cx="-2" cy="22" rx="8" ry="10" fill="${INK}"/>`,
-  shout: `<ellipse cx="-3" cy="21" rx="19" ry="14" fill="${INK}"/><path d="M-14 29C-8 23 2 23 8 29C2 36-8 36-14 29Z" fill="#fff" opacity=".9"/>`,
-  grr: line('M-18 25C-8 14 8 14 18 23', 5),
+// Farmers: the cone hat. At rest red ones look grumpy and gold ones curious. On their turn both get fierce.
+const TEETH = (x, y, w, h, n) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#fff" stroke="${INK}" stroke-width="4"/>` + line(`M${x} ${y + h / 2}H${x + w}${Array.from({ length: n - 1 }, (_, i) => `M${x + w * (i + 1) / n} ${y}V${y + h}`).join('')}`, 2.5)
+const TEAR = (x, y) => `<path d="M${x} ${y}C${x + 6} ${y + 9} ${x + 7} ${y + 12} ${x + 6} ${y + 16}A6.5 6.5 0 0 1 ${x - 6} ${y + 16}C${x - 7} ${y + 12} ${x - 6} ${y + 9} ${x} ${y}Z" fill="#d9f3ff" stroke="${INK}" stroke-width="2"/>`
+const GRIN = ink('M-26 9C-10 16 6 18 23 15C21 28 12 35 0 35C-14 34-24 24-26 9Z') + `<path d="M-20 14C-8 18 6 20 18 18L17 22C5 24-8 22-18 18Z" fill="#fff"/>`
+// mood: [eyes, mouth]
+const DAN = {
+  grin: ['own', GRIN],
+  smirk: ['own', line('M-14 20C-4 28 10 26 18 15', 4.5)],
+  frown: ['own', line('M-18 25C-8 14 8 14 18 23', 5)],
+  oh: ['own', `<ellipse cx="-2" cy="22" rx="8" ry="10" fill="${INK}"/>`],
+  shout: ['own', `<ellipse cx="-3" cy="21" rx="19" ry="14" fill="${INK}"/><path d="M-14 29C-8 23 2 23 8 29C2 36-8 36-14 29Z" fill="#fff" opacity=".9"/>`],
+  // at rest
+  smile: ['open', line('M-14 19C-5 28 9 27 17 16', 4.5)],
+  wow: ['wide', `<ellipse cx="0" cy="22" rx="8" ry="9" fill="${INK}"/>`],
+  happy: ['shut', GRIN],
+  sleepy: ['sleep', `<ellipse cx="0" cy="22" rx="6" ry="5" fill="${INK}"/>` + line('M27-44H40L27-31H40', 4)],
+  bored: ['lids', line('M-13 21H15', 5)],
+  nervous: ['wide', line('M-20 23L-12 17-4 24 4 17 12 24 20 18', 4.5) + TEAR(38, -24)],
+  whistle: ['aside', `<circle cx="12" cy="20" r="6.5" fill="${INK}"/><circle cx="12" cy="20" r="2.5" fill="#fff"/>` + line('M31 14V-1L41-4', 3.5) + dot(27.5, 14.5, 4.5)],
+  tongue: ['wink', GRIN + `<path d="M-4 27C-4 22 14 22 14 27V36A9 9 0 0 1-4 36Z" fill="#ff7d8c" stroke="${INK}" stroke-width="3"/>` + line('M5 27V34', 2)],
+  // on their turn
+  teeth: ['angry', TEETH(-22, 12, 42, 19, 5)],
+  roar: ['angry', ink('M-25 12C-12 5 12 5 24 11C27 28 15 39 0 39C-16 39-28 28-25 12Z') + `<path d="M-19 11L-13 21-8 9ZM7 9L12 21 18 10Z" fill="#fff"/><path d="M-13 33C-7 25 8 25 13 32C6 38-6 38-13 33Z" fill="#e4404a"/>`],
+  evil: ['angry', `<path d="M-27 9C-10 19 10 19 27 6C26 23 14 32 0 32C-14 32-25 23-27 9Z" fill="#fff" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>` + line('M-24 19C-8 27 10 27 24 17M-12 15V30M0 16V32M12 14V30', 2.5)],
+  steam: ['angry', line('M-17 26C-8 16 8 16 17 25', 6) + `<path d="M-55 4C-66 4-66-10-56-10C-55-19-42-18-43-8C-37-3-44 5-55 4ZM55 4C66 4 66-10 56-10C55-19 42-18 43-8C37-3 44 5 55 4Z" fill="#fff" stroke="${INK}" stroke-width="3"/>`],
+  glare: ['glare', line('M-18 24L2 20 19 27', 5.5) + `<path d="M4 20L8 29 13 23Z" fill="#fff" stroke="${INK}" stroke-width="2"/>`],
+  // captured
+  cry: ['weep', `<path d="M-18 30C-16 10 16 10 18 30C8 25-8 25-18 30Z" fill="${INK}"/>` + TEAR(-30, -8) + TEAR(32, -10)],
+}
+export const REST = ['smile', 'bored', 'whistle', 'sleepy', 'tongue', 'nervous', 'wow', 'happy']
+export const FIERCE = ['teeth', 'roar', 'evil', 'steam', 'glare']
+export const MOODS = Object.keys(DAN)
+
+const half = (x, y, a, r = 13) => `<g transform="translate(${x} ${y}) rotate(${a})"><path d="M${-r} 0A${r} ${r} 0 0 0 ${r} 0Z" fill="#fff" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>${dot(a > 0 ? 5 : -5, 5, 3.2)}</g>`
+const white = (x, y, r) => dot(x, y, r + 1.8) + dot(x, y, r, '#fff')
+const round = (x, y, dx = 3, dy = 2, r = 10.2) => white(x, y, r) + dot(x + dx, y + dy, 3.4)
+const shut = (x, y, up = 1) => white(x, y, 10.2) + line(`M${x - 6} ${y + 2 * up}Q${x} ${y - 6 * up} ${x + 6} ${y + 2 * up}`, 3)
+const brows = (l, r, w = 7) => line(`M-30 ${l}L-4-18`, w) + line(`M4-20L30 ${r}`, w)
+const EYES = {
+  own: skin => skin === 'gold' ? round(-13, -13) + round(12, -16) + line('M-26-28L-6-31', 4) + line('M4-34Q14-39 24-32', 4) : half(-14, -17, 20) + half(13, -20, -24),
+  open: () => round(-13, -13) + round(13, -15),
+  shut: () => shut(-13, -14) + shut(13, -16),
+  sleep: () => line('M-24-14Q-14-4-5-13M6-15Q15-6 25-17', 4.5),
+  weep: () => line('M-26-20L-6-12-25-7M27-22L7-13 26-9', 5),
+  wide: () => round(-14, -15, 0, 0, 13) + round(15, -17, 0, 0, 13),
+  aside: () => round(-13, -14, 6, -3) + round(13, -16, 6, -3) + line('M-24-30L-6-32M6-34L24-33', 4),
+  wink: () => round(-13, -14, 3, 1, 11.5) + line('M6-22L22-15 7-9', 4.5),
+  lids: skin => [[-14, -14], [14, -16]].map(([x, y]) => white(x, y, 11) + dot(x, y + 4, 3.4) + `<path d="M${x - 11.9} ${y + .5}A11.9 11.9 0 0 1 ${x + 11.9} ${y + .5}Z" fill="${SKIN[skin].dark}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`).join(''),
+  // red: slits, gold: big eyes under heavy brows
+  angry: skin => (skin === 'gold' ? round(-14, -10, 4, 2, 11.5) + round(14, -12, -4, 2, 11.5) : half(-15, -14, 24, 14) + half(15, -16, -26, 14)) + brows(skin === 'gold' ? -34 : -32, skin === 'gold' ? -38 : -36, skin === 'gold' ? 8 : 6),
+  glare: skin => round(-14, -11, 4, 1, 12.5) + half(15, -13, -18, 12) + brows(-30, -32, 7),
 }
 export function dan(skin = 'red', mood = 'grin', { hat = true } = {}) {
-  const half = (x, y, a) => `<g transform="translate(${x} ${y}) rotate(${a})"><path d="M-13 0A13 13 0 0 0 13 0Z" fill="#fff" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>${dot(a > 0 ? 5 : -5, 5, 3.2)}</g>`
-  const round = (x, y) => dot(x, y, 12, INK) + dot(x, y, 10.2, '#fff') + dot(x + 3, y + 2, 3.4)
-  const shut = (x, y) => dot(x, y, 12, INK) + dot(x, y, 10.2, '#fff') + line(`M${x - 6} ${y + 2}Q${x} ${y - 6} ${x + 6} ${y + 2}`, 3)
-  const eyes = mood === 'happy' ? shut(-13, -14) + shut(13, -16)
-    : skin === 'gold' ? round(-13, -13) + round(12, -16) + line('M-26-28L-6-31', 4) + line('M4-34Q14-39 24-32', 4)
-    : half(-14, -17, 20) + half(13, -20, -24)
-  return ball(skin, [[-31, 0], [30, -2]]) + eyes + (DAN_MOUTH[mood] || DAN_MOUTH.grin) +
+  const [eyes, mouth] = DAN[mood]
+  return ball(skin, [[-31, 0], [30, -2]]) + EYES[eyes](skin) + mouth +
     (hat ? `<path d="M-41-33L-15-71Q-12-74-8-71L47-42Q8-50-41-33Z" fill="${INK}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M-32-39L-13-66" stroke="#5a5a5a" stroke-width="2.5" stroke-linecap="round"/>` : '')
 }
 
@@ -57,8 +96,7 @@ const QUAN = {
 }
 export function quan(mood = 'normal') {
   const [eye, mouth, sweat] = QUAN[mood] || QUAN.normal
-  const white = (x, y) => dot(x, y, 13, INK) + dot(x, y, 11.3, '#fff')
-  const eyes = white(-7, -31) + white(16, -28) + (
+  const eyes = white(-7, -31, 11.3) + white(16, -28, 11.3) + (
     eye === 'shut' ? line('M-13-28Q-8-37-1-30', 3) + line('M10-25Q16-34 22-26', 3)
     : eye === 'down' ? dot(-9, -24, 3) + dot(14, -21, 3) + `<path d="M-19-32A12 12 0 0 1 5-31Z M4-29A12 12 0 0 1 28-28Z" fill="${SKIN.blue.dark}"/>`
     : dot(-9, -25, 3) + dot(11, -23, 3))
@@ -125,5 +163,5 @@ export function story() {
   for (let i = 0; i <= 5; i++) grid += `<path d="M${340 + i * 64} 331L${325 + i * 70} 419" stroke="#8aa04a" stroke-width="4"/>`
   grid += '<path d="M333 373H668" stroke="#8aa04a" stroke-width="4"/>'
   for (let i = 0; i < 20; i++) grid += at(352 + (i % 10 >> 1) * 67 + (i % 2) * 22 + (i > 9 ? -4 : 0), i > 9 ? 398 : 353, .17, dan(i % 3 ? 'gold' : 'red', 'smirk', { hat: false }))
-  return at(500, 235, 1.7, quan('smile')) + at(170, 330, 2.1, shadow() + dan('red', 'grr')) + at(840, 330, 2.1, shadow() + dan('gold', 'grin')) + grid
+  return at(500, 235, 1.7, quan('smile')) + at(170, 330, 2.1, shadow() + dan('red', 'frown')) + at(840, 330, 2.1, shadow() + dan('gold', 'grin')) + grid
 }
