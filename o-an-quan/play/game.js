@@ -10,17 +10,40 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)')
 
 // ---------- settings
 const KEY = 'o-an-quan'
-const opt = { sound: true, lang: navigator.language.startsWith('vi') ? 'vi' : 'en', citizens: 5, value: 5, small: false, names: ['', ''] }
+const opt = { music: true, sound: true, lang: navigator.language.startsWith('vi') ? 'vi' : 'en', citizens: 5, value: 5, small: false, names: ['', ''] }
 try { Object.assign(opt, JSON.parse(localStorage.getItem(KEY))) } catch { /* first visit, or storage is blocked */ }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(opt)) } catch { /* play on without saving */ } }
 let T = TEXT[opt.lang] || TEXT.en
 
 // ---------- sounds, made in code
 let audio
+const LOOP = 80 * 60 / 58, LEAD = .5 // seconds: the file has half a second of the loop on both sides, so the seam is never heard
+const music = { data: null, source: null, volume: null }
+async function playMusic() {
+  if (!opt.music) return music.volume?.gain.setTargetAtTime(0, audio.currentTime, .15)
+  audio ??= new AudioContext()
+  if (!document.hidden) audio.resume()
+  if (!music.data) {
+    const loading = music.data = fetch('music.mp3').then(r => r.arrayBuffer()).then(b => audio.decodeAudioData(b))
+    loading.catch(() => { music.data = null }) // no music now, the next touch tries again
+  }
+  const buffer = await music.data.catch(() => null)
+  if (!buffer) return
+  if (!music.source) {
+    music.volume = new GainNode(audio, { gain: 0 })
+    music.source = new AudioBufferSourceNode(audio, { buffer, loop: true, loopStart: LEAD, loopEnd: LEAD + LOOP })
+    music.source.connect(music.volume).connect(audio.destination)
+    music.source.start(0, LEAD)
+  }
+  music.volume.gain.setTargetAtTime(opt.music ? .5 : 0, audio.currentTime, .6)
+}
+// Browsers allow sound only after a touch or a key
+for (const e of ['pointerup', 'keydown']) addEventListener(e, () => { if (opt.music && !music.source) playMusic() })
+document.addEventListener('visibilitychange', () => audio?.[document.hidden ? 'suspend' : 'resume']())
 function tone(from, to, time, delay = 0, type = 'sine', loud = .25) {
   if (!opt.sound) return
   audio ??= new AudioContext()
-  audio.resume()
+  if (!document.hidden) audio.resume()
   const t = audio.currentTime + delay, o = audio.createOscillator(), g = audio.createGain()
   o.type = type
   o.frequency.setValueAtTime(from, t)
@@ -40,15 +63,15 @@ const sfx = {
 }
 
 // ---------- drawings used many times
-const SKINS = ['red', 'gold'], MOODS = ['grin', 'smirk', 'oh', 'shout', 'grr', 'happy']
-$('#defs').innerHTML = `<defs>${art.DEFS}${SKINS.map(s => MOODS.map(m => `<g id="${s}-${m}">${art.dan(s, m, { hat: false })}</g>`).join('')).join('')}</defs>`
+const SKINS = ['red', 'gold']
+$('#defs').innerHTML = `<defs>${art.DEFS}${SKINS.map(s => art.MOODS.map(m => `<g id="${s}-${m}">${art.dan(s, m, { hat: false })}</g>`).join('')).join('')}</defs>`
 $('#scene').innerHTML = art.scene()
 const svg = (box, inner, cls = '') => `<svg viewBox="${box}" class="${cls}" aria-hidden="true">${inner}</svg>`
 const FACE = '-66 -80 132 148', HEAD = '-52 -52 104 104'
 const logo = () => `<h1 class="logo" aria-label="Ô Ăn Quan">${svg(art.LOGO_BOX, art.logo())}</h1>`
 const ICON = {
   home: 'M3 11L12 3l9 8M6 9v11h12V9M10 20v-6h4v6', redo: 'M20 11A8 8 0 1 0 18 17M20 4v7h-7', flag: 'M5 21V4M5 4c5-3 8 3 14 0v10c-6 3-9-3-14 0',
-  on: 'M4 9v6h4l5 5V4L8 9ZM16 9q3 3 0 6M18.5 6q6 6 0 12', off: 'M4 9v6h4l5 5V4L8 9ZM16 9l6 6M22 9l-6 6', back: 'M15 4l-8 8 8 8', next: 'M9 4l8 8-8 8', info: 'M12 11v7M12 6v.5',
+  on: 'M4 9v6h4l5 5V4L8 9ZM16 9q3 3 0 6M18.5 6q6 6 0 12', off: 'M4 9v6h4l5 5V4L8 9ZM16 9l6 6M22 9l-6 6', tune: 'M9 18V5l11-2v13M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3M20 16a3 3 0 1 1-3-3 3 3 0 0 1 3 3', mute: 'M9 18V5l11-2v13M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3M20 16a3 3 0 1 1-3-3 3 3 0 0 1 3 3M3 3l18 18', back: 'M15 4l-8 8 8 8', next: 'M9 4l8 8-8 8', info: 'M12 11v7M12 6v.5',
 }
 const icon = n => `<svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="${ICON[n]}"/></svg>`
 const button = (id, label, cls = '') => `<button data-go="${id}" class="btn ${cls}">${label}</button>`
@@ -119,8 +142,8 @@ function names() {
 function settings() {
   const row = (id, label, value) => `<div class="row"><span id="l-${id}">${label}</span><button data-go="${id}" class="btn" aria-describedby="l-${id}">${value}</button></div>`
   const change = f => () => { f(); save(); settings() }
-  page('', `<section><h2>${T.settings}</h2>${row('sound', T.sound, opt.sound ? T.on : T.off)}${row('citizens', T.citizens, opt.citizens)}${row('value', T.value, opt.value)}${row('small', T.small, opt.small ? T.on : T.off)}${button('back', T.back, 'plain')}</section>`, {
-    sound: change(() => { opt.sound = !opt.sound }), citizens: change(() => { opt.citizens = opt.citizens === 5 ? 3 : opt.citizens + 1 }),
+  page('', `<section><h2>${T.settings}</h2>${row('music', T.music, opt.music ? T.on : T.off)}${row('sound', T.sound, opt.sound ? T.on : T.off)}${row('citizens', T.citizens, opt.citizens)}${row('value', T.value, opt.value)}${row('small', T.small, opt.small ? T.on : T.off)}${button('back', T.back, 'plain')}</section>`, {
+    music: change(() => { opt.music = !opt.music; playMusic() }), sound: change(() => { opt.sound = !opt.sound }), citizens: change(() => { opt.citizens = opt.citizens === 5 ? 3 : opt.citizens + 1 }),
     value: change(() => { opt.value = 15 - opt.value }), small: change(() => { opt.small = !opt.small }), back: leave,
   })
 }
@@ -189,7 +212,7 @@ async function start(level) {
   show('play', `
     <section class="panel p1"></section><section class="panel p0"></section>
     ${logo()}
-    <div class="tools">${tool('home', 'home', T.home)}${tool('redo', 'redo', T.redo)}${tool('flag', 'flag', T.flag)}${tool('sound', opt.sound ? 'on' : 'off', T.sound)}</div>
+    <div class="tools">${tool('home', 'home', T.home)}${tool('redo', 'redo', T.redo)}${tool('flag', 'flag', T.flag)}${tool('music', opt.music ? 'tune' : 'mute', T.music)}${tool('sound', opt.sound ? 'on' : 'off', T.sound)}</div>
     <div class="table"><svg id="board" role="group" aria-label="Ô Ăn Quan"><g class="base"></g><g class="under"></g><g class="stones"></g><g class="over" pointer-events="none"></g><g class="hits"></g></svg><div class="shout" role="status"></div></div>`, {
     home: () => history.state ? history.back() : menu(),
     redo: async () => { if (await ask(T.restart, [['', T.no], ['yes', T.yes]]) === 'yes') start(level) },
@@ -197,6 +220,7 @@ async function start(level) {
       const p = me.s.turn
       if (await ask(T.resign(names[p]), [['', T.no], ['yes', T.yes]]) === 'yes' && game === me) result(me, 1 - p, false)
     },
+    music: b => { opt.music = !opt.music; save(); playMusic(); b.innerHTML = icon(opt.music ? 'tune' : 'mute') },
     sound: b => { opt.sound = !opt.sound; save(); b.innerHTML = icon(opt.sound ? 'on' : 'off') },
   })
   const layer = $('.stones')
@@ -216,8 +240,9 @@ function stone(layer, skin) {
   const el = document.createElementNS('http://www.w3.org/2000/svg', 'g')
   el.setAttribute('class', 'stone')
   layer.append(el)
-  const s = { el, skin }
-  mood(s, skin === 'quan' ? 'normal' : 'smirk')
+  const nth = layer.children.length // neighbours get different faces
+  const s = { el, skin, rest: art.REST[nth * 3 % art.REST.length], fierce: art.FIERCE[(nth * 2 + (nth / 5 | 0)) % art.FIERCE.length] }
+  mood(s, skin === 'quan' ? 'normal' : s.rest)
   return s
 }
 function mood(s, m) {
@@ -243,6 +268,13 @@ function arrange(c) {
     mood(list.quan, list.length >= 5 || (game.s.small && list.length) ? 'worry' : 'normal')
   }
 }
+// Everyone in the lands of the side to move gets fierce, the others relax
+function faces() {
+  game.cells.forEach((list, c) => {
+    const angry = !QUAN.includes(c) && owner(c) === game.s.turn && !game.s.over
+    for (const s of list) { mood(s, angry ? s.fierce : s.rest); s.el.classList.toggle('angry', angry) }
+  })
+}
 // Panels, playable cells, chosen cell
 function refresh() {
   const { s, g, names, level, busy, pick, shown } = game, human = p => level === null || !p
@@ -251,8 +283,8 @@ function refresh() {
     const status = !now ? T.waiting : !human(p) ? (busy ? T.moving : T.thinking) : busy ? T.moving : pick === null ? T.pick : T.direction
     const el = $(`.p${p}`)
     el.classList.toggle('now', now)
-    el.innerHTML = `${svg(HEAD, `<use href="#${SKINS[p]}-${now ? 'grin' : 'smirk'}"/>`, 'who')}<b class="name">${esc(names[p])}</b><span class="status">${status}</span>
-      <span class="got">${svg(HEAD, '<use href="#red-smirk"/>')}${shown.got[p]} ${svg('-60 -76 120 128', art.quan())}${shown.quan[p]}</span><strong class="score">${shown.got[p] + shown.quan[p] * s.value}</strong>`
+    el.innerHTML = `${svg(HEAD, `<use href="#${SKINS[p]}-${now ? 'evil' : 'smile'}"/>`, 'who')}<b class="name">${esc(names[p])}</b><span class="status">${status}</span>
+      <span class="got">${svg(HEAD, '<use href="#red-smile"/>')}${shown.got[p]} ${svg('-60 -76 120 128', art.quan())}${shown.quan[p]}</span><strong class="score">${shown.got[p] + shown.quan[p] * s.value}</strong>`
   }
   const mine = !busy && human(s.turn)
   let hits = ''
@@ -297,6 +329,7 @@ async function turn(me) {
   if (game !== me) return
   me.busy = false
   me.pick = null
+  faces()
   refresh()
   if (me.level === null || !me.s.turn) return
   await wait(1000)
@@ -314,8 +347,9 @@ function fly(stones, p) {
   const box = $(`.p${p} .got`).getBoundingClientRect(), m = $('#board').getScreenCTM().inverse()
   const to = new DOMPoint(box.x + 20, box.y + box.height / 2).matrixTransform(m)
   stones.forEach((s, i) => {
-    mood(s, s.skin === 'quan' ? 'panic' : 'shout')
+    mood(s, s.skin === 'quan' ? 'panic' : 'cry')
     s.el.parentNode.append(s.el)
+    s.el.classList.remove('angry')
     s.el.classList.add('fly')
     s.el.style.transitionDelay = `${Math.min(i * 40, 400)}ms`
     s.el.style.transform = css({ ...to, x: to.x, y: to.y, k: .2 })
@@ -334,7 +368,7 @@ async function go(me, cell, dir) {
   for (const x of steps) {
     if (x.t === 'take') {
       hand = cells[x.c].splice(0)
-      for (const h of hand) { mood(h, 'oh'); h.el.parentNode.append(h.el); h.el.classList.add('up') }
+      for (const h of hand) { mood(h, 'roar'); h.el.classList.remove('angry'); h.el.parentNode.append(h.el); h.el.classList.add('up') }
       const r = me.g.cells[x.c]
       hand.forEach((h, k) => { h.el.style.transform = css({ x: r.x + r.w / 2 + (k - (hand.length - 1) / 2) * Math.min(26, 90 / hand.length), y: r.y + r.h / 2 + (k % 2 ? 7 : -7), k: .42 }) })
       refresh()
@@ -342,7 +376,7 @@ async function go(me, cell, dir) {
     } else if (x.t === 'drop') {
       const h = hand.shift()
       h.el.classList.remove('up')
-      mood(h, 'smirk')
+      mood(h, owner(x.c) === p && !QUAN.includes(x.c) ? h.fierce : h.rest)
       cells[x.c].push(h)
       arrange(x.c)
       sfx.drop(i++)
@@ -393,14 +427,15 @@ async function go(me, cell, dir) {
   }
   turn(me)
 }
-// Now and then someone blinks
+// Now and then someone changes their face
 setInterval(() => {
   if (!game || game.busy || calm.matches || document.hidden) return
   const list = game.cells.flat(), s = list[Math.random() * list.length | 0]
-  if (!s || s.mood !== 'smirk') return
-  mood(s, 'happy')
-  setTimeout(() => { if (s.mood === 'happy') mood(s, 'smirk') }, 700)
-}, 900)
+  if (!s) return
+  const angry = s.mood === s.fierce, faces = angry ? art.FIERCE : art.REST, next = faces[Math.random() * faces.length | 0]
+  s[angry ? 'fierce' : 'rest'] = next
+  mood(s, next)
+}, 700)
 
 function result(me, winner, counted) {
   const { s, names, level } = me, alone = level !== null, lost = alone && winner === 1
@@ -421,7 +456,7 @@ function still(n, { q = [1, 1], pick, hi = [], arrows = [], out = [] } = {}) {
   let s = frame(G) + hi.map(([c, color]) => { const r = G.cells[c]; return `<rect x="${r.x + 2}" y="${r.y + 2}" width="${r.w - 4}" height="${r.h - 4}" fill="${color}"/>` }).join('') + sel.under
   n.forEach((k, c) => {
     const hasQuan = QUAN.includes(c) && q[c === 5 ? 0 : 1]
-    spots(G.cells[c], c, k, hasQuan).forEach((p, i) => { s += `<use href="#${(i + c) % 3 ? SKINS[owner(c)] : SKINS[1 - owner(c)]}-smirk" transform="translate(${p.x} ${p.y}) scale(${p.k}) rotate(${p.a})"${out.includes(c) ? ' opacity=".35"' : ''}/>` })
+    spots(G.cells[c], c, k, hasQuan).forEach((p, i) => { s += `<use href="#${(i + c) % 3 ? SKINS[owner(c)] : SKINS[1 - owner(c)]}-${owner(c) || QUAN.includes(c) ? art.REST[(i + c) % art.REST.length] : art.FIERCE[(i + c) % art.FIERCE.length]}" transform="translate(${p.x} ${p.y}) scale(${p.k}) rotate(${p.a})"${out.includes(c) ? ' opacity=".35"' : ''}/>` })
     if (hasQuan) { const p = quanSpot(G.cells[c], k); s += art.at(p.x, p.y, p.k, art.quan(k > 4 ? 'worry' : 'normal')) }
   })
   s += sel.over
