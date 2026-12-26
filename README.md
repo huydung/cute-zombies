@@ -11,6 +11,7 @@ GitHub Pages builds it from `master`, so merging a pull request publishes it.
 | `/<game>/` | The game's page, with Play and Install | site, text in `<game>/index.html` |
 | `/<game>/manifest.webmanifest`, `/<game>/icons/` | The installed app's name, colours and icons | the game |
 | `/<game>/play/` | The game itself. Written by `tools/publish.py`, never by hand | the game |
+| `/games-privacy/` | Privacy policy for the site and the web games. Update it before anything new is counted | site |
 | `/zombie-escape/privacy/`, `/privacy/` | Policies linked from the app stores. Keep these addresses | site |
 
 Games: `zombie-escape`, `random-chess`, `o-an-quan`. A game's Play button appears once its `play/` folder is in the site.
@@ -30,9 +31,30 @@ The script replaces `play/`, adds the manifest link and app icon to the page, an
 - **Saved data.** All games share one web address, so they share its storage. Start every key or database name with the folder name. Never call `localStorage.clear()` or delete caches you did not make.
 - **Paths.** Relative only. The site must work at `/cute-zombies/` and at the root of its own domain.
 - **No special headers.** GitHub Pages cannot send COOP or COEP, so no `SharedArrayBuffer`: export Godot without thread support.
-- **Everything local.** No fonts, engines or scripts from another server, or the game will not start offline.
+- **Everything local.** No fonts, engines or scripts from another server except Umami, or the game will not start offline.
 - **Size.** 100 MB per file is GitHub's limit. Every build stays in git history, so publish releases, not every test build.
 - **No ads and no purchases.**
+
+## Statistics
+
+`stats.js` counts visits with Umami and is added to every page, also to `play/` by the publish script. A game only reports plays, through one function that is safe to call offline:
+
+    window.track?.("game_start", { mode: "one player" })
+
+| Event | When | Data |
+|---|---|---|
+| `game_start` | A new game or level begins | `mode`, or `level` as a number |
+| `level_complete` | A level is won | `level` |
+| `game_finish` | A match ends, or the last level is won | `mode` and `result` where they apply |
+| `install` | Sent by `stats.js`. Games do not send it | |
+
+The page address tells which game it is, so leave that out. Never send names, typed text or ids. Umami counts each piece of data as one more event, so keep to these. On localhost nothing is sent and the events show in the console. Open any page with `?track=off` to stop counting your own visits in that browser.
+
+Product Manager Simulator has its own events and its own copy of Umami, so the publish script leaves `stats.js` out there.
+
+## Contact address
+
+Change `email` in `_config.yml`. Every page takes it from there.
 
 ## Add a game
 
