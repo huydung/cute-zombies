@@ -11,8 +11,8 @@ GitHub Pages builds it from `master`, so merging a pull request publishes it.
 | `/<game>/` | The game's page, with Play and Install | site, text in `<game>/index.html` |
 | `/<game>/manifest.webmanifest`, `/<game>/icons/` | The installed app's name, colours and icons | the game |
 | `/<game>/play/` | The game itself. Written by `tools/publish.py`, never by hand | the game |
-| `/games-privacy/` | Privacy policy for the site and the web games. Update it before anything new is counted | site |
-| `/zombie-escape/privacy/`, `/privacy/` | Policies linked from the app stores. Keep these addresses | site |
+| `/privacy/` | The one privacy policy, for the site and all games. The app stores link here. Update it before anything new is counted | site |
+| `/games-privacy/`, `/zombie-escape/privacy/` | Older policy addresses, linked from games and app stores. They forward to `/privacy/`. Keep them | site |
 
 Games: `zombie-escape`, `random-chess`, `o-an-quan`. A game's Play button appears once its `play/` folder is in the site.
 
