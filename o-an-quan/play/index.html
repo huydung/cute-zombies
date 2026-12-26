@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ô Ăn Quan</title>
+<meta name="description" content="Ô Ăn Quan, the traditional Vietnamese mancala game. Play against the computer or a friend, online or offline.">
+<meta name="theme-color" content="#7fd0f7">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+<!-- site -->
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js"));</script>
+<!-- /site -->
+</head>
+<body>
+<svg id="defs" width="0" height="0" aria-hidden="true"></svg>
+<svg id="scene" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+<div id="app"></div>
+<dialog id="ask"></dialog>
+<script type="module" src="game.js"></script>
+</body>
+</html>
