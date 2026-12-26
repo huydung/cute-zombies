@@ -21,6 +21,7 @@ HEAD = """<!-- site -->
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js"));</script>
+<script src="../../stats.js" defer></script>
 <!-- /site -->
 """
 
@@ -71,7 +72,9 @@ def publish(slug, build, root=ROOT):
     absolute = re.search(r"\b(?:src|href)=[\"']/(?!/)[^\"']*", html)
     if absolute:
         sys.exit(f"index.html must use relative paths, found {absolute[0]}")
-    html, n = re.subn(r"</head>", lambda m: HEAD + m[0], html, count=1, flags=re.I)
+    # A game that brings its own Umami would count every visit twice
+    head = HEAD.replace('<script src="../../stats.js" defer></script>\n', "") if "cloud.umami.is" in html else HEAD
+    html, n = re.subn(r"</head>", lambda m: head + m[0], html, count=1, flags=re.I)
     if not n:
         sys.exit("index.html has no </head>")
     files["index.html"] = html.encode("utf-8")
@@ -108,6 +111,10 @@ def test():
         assert '["./", "a/b.js"]' in first and not (root / "g/play/manifest.json").exists()
         publish("g", root / "g/play", root)  # publishing a published game changes nothing
         assert (root / "g/play/index.html").read_text() == out and (root / "g/play/sw.js").read_text() == first
+        assert "stats.js" in out
+        (build / "index.html").write_text(page + "<script src='https://cloud.umami.is/script.js'></script>")
+        publish("g", build, root)
+        assert "stats.js" not in (root / "g/play/index.html").read_text()
         (build / "a/b.js").write_text("2")
         publish("g", build, root)
         assert (root / "g/play/sw.js").read_text() != first

@@ -10,6 +10,7 @@
 <meta property="og:image" content="{{ page.image | default: '/zombie-escape/cover.png' | absolute_url }}">
 <meta name="theme-color" content="{{ page.color | default: '#3b1259' }}">
 <link rel="icon" href="{{ '/favicon.ico' | relative_url }}" sizes="any">
+<script src="{{ '/stats.js' | relative_url }}" defer></script>
 <link rel="stylesheet" href="{{ '/style.css' | relative_url }}">
 {% if page.layout == 'game' %}{% assign play = page.url | append: 'play/index.html' %}{% assign built = site.static_files | where: 'path', play | first %}
 {% if built %}<link rel="manifest" href="manifest.webmanifest">{% endif %}
@@ -19,7 +20,7 @@
 {{ content }}
 <footer>
   <p>No ads. No purchases. Your progress stays on your device.</p>
-  <p><a href="{{ '/' | relative_url }}">All games</a> <a href="mailto:{{ site.email }}">Contact</a> <a href="{{ '/zombie-escape/privacy/' | relative_url }}">Zombie Escape privacy</a> <a href="https://github.com/huydung">GitHub</a></p>
+  <p><a href="{{ '/' | relative_url }}">All games</a> <a href="mailto:{{ site.email }}">Contact</a> <a href="{{ '/games-privacy/' | relative_url }}">Privacy</a></p>
 </footer>
 </body>
 </html>
