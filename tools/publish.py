@@ -17,9 +17,11 @@ SKIP = {"manifest.json", "index.manifest.json", "flutter_service_worker.js",
         "index.service.worker.js", "index.offline.html", "sw.js"}
 SKIP_SUFFIX = (".map", ".symbols")
 
-HEAD = """<link rel="manifest" href="../manifest.webmanifest">
+HEAD = """<!-- site -->
+<link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js"));</script>
+<!-- /site -->
 """
 
 # Cache Storage is shared by the whole web address, so only this game's caches
@@ -27,8 +29,12 @@ HEAD = """<link rel="manifest" href="../manifest.webmanifest">
 # closed, so old and new files never mix.
 SW = """const PREFIX = %s, CACHE = PREFIX + %s;
 const FILES = %s;
-addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c =>
-  c.addAll(FILES.map(f => new Request(f, { cache: "no-cache" }))))));
+// One file at a time, so an interrupted download carries on at the next visit.
+addEventListener("install", e => e.waitUntil((async () => {
+  const cache = await caches.open(CACHE);
+  for (const f of FILES)
+    if (!await cache.match(f)) await cache.add(new Request(f, { cache: "no-cache" }));
+})()));
 addEventListener("activate", e => e.waitUntil(caches.keys().then(keys => Promise.all(
   keys.filter(k => k.startsWith(PREFIX) && k !== CACHE).map(k => caches.delete(k))))));
 addEventListener("fetch", e => {
@@ -59,6 +65,7 @@ def publish(slug, build, root=ROOT):
         files[rel.as_posix()] = path.read_bytes()
 
     html = files["index.html"].decode("utf-8")
+    html = re.sub(r"<!-- site -->.*?<!-- /site -->\n", "", html, flags=re.S)  # already published once
     html = re.sub(r"<link\b[^>]*\brel=[\"']?(?:manifest|apple-touch-icon)\b[^>]*>\s*", "", html, flags=re.I)
     html = re.sub(r"<base\b[^>]*>", '<base href="./">', html, flags=re.I)
     absolute = re.search(r"\b(?:src|href)=[\"']/(?!/)[^\"']*", html)
@@ -99,6 +106,8 @@ def test():
         out, first = (root / "g/play/index.html").read_text(), (root / "g/play/sw.js").read_text()
         assert "manifest.json" not in out and '<base href="./">' in out
         assert '["./", "a/b.js"]' in first and not (root / "g/play/manifest.json").exists()
+        publish("g", root / "g/play", root)  # publishing a published game changes nothing
+        assert (root / "g/play/index.html").read_text() == out and (root / "g/play/sw.js").read_text() == first
         (build / "a/b.js").write_text("2")
         publish("g", build, root)
         assert (root / "g/play/sw.js").read_text() != first
